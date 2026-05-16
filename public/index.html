@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TFTMETA.gg</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0d0e14;font-family:'Segoe UI',sans-serif;color:#e8e8f0;min-height:100vh;}
+.hdr{background:#13141c;border-bottom:1px solid #2a2b3a;padding:12px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;}
+.logo{font-size:18px;font-weight:600;color:#fff;letter-spacing:3px;}.logo em{color:#7F77DD;font-style:normal;}
+.nav{display:flex;gap:4px;margin-left:16px;}
+.nav-btn{padding:6px 14px;font-size:13px;color:#666;cursor:pointer;border:none;background:transparent;border-radius:6px;transition:all .15s;}
+.nav-btn:hover{color:#aaa;background:#1e1f2c;}
+.nav-btn.on{color:#7F77DD;background:#1e1b35;}
+.hdr-spacer{flex:1;}
+.filter-right{display:flex;align-items:center;gap:8px;}
+.chips-inline{display:flex;gap:4px;flex-wrap:wrap;max-width:400px;justify-content:flex-end;}
+.chip{display:inline-flex;align-items:center;gap:3px;background:#1e1b35;border:1px solid #534AB740;border-radius:20px;padding:2px 8px 2px 6px;font-size:11px;color:#AFA9EC;white-space:nowrap;}
+.cbadge{width:16px;height:16px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:600;color:#fff;}
+.cx{color:#555;cursor:pointer;margin-left:3px;font-size:12px;}.cx:hover{color:#f66;}
+.clr-btn{font-size:11px;color:#555;cursor:pointer;padding:3px 10px;border:1px solid #2a2b3a;border-radius:20px;background:transparent;}.clr-btn:hover{color:#fff;border-color:#555;}
+.filter-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;background:#13141c;border:1px solid #2a2b3a;border-radius:7px;color:#aaa;font-size:12px;cursor:pointer;transition:border-color .15s;}
+.filter-btn:hover,.filter-btn.open{border-color:#7F77DD;color:#fff;}
+.arrow{font-size:10px;transition:transform .2s;}.filter-btn.open .arrow{transform:rotate(180deg);}
+
+/* DROPDOWN */
+.dropdown{display:none;background:#0d0e14;border-bottom:1px solid #2a2b3a;position:sticky;top:57px;z-index:99;}
+.dropdown.show{display:block;}
+.dtabs{display:flex;background:#13141c;border-bottom:1px solid #1e1f2c;}
+.dtab{flex:1;padding:10px 0;font-size:12px;color:#555;cursor:pointer;text-align:center;border:none;background:transparent;border-bottom:2px solid transparent;}
+.dtab.on{color:#7F77DD;border-bottom-color:#7F77DD;}.dtab:hover:not(.on){color:#aaa;}
+.sinput-wrap{position:relative;padding:10px 20px 8px;}
+.sinput-icon{position:absolute;left:28px;top:50%;transform:translateY(-50%);color:#444;pointer-events:none;}
+.sinput{width:100%;background:#13141c;border:1px solid #2a2b3a;border-radius:7px;padding:8px 12px 8px 34px;color:#e8e8f0;font-size:13px;outline:none;transition:border-color .15s;}
+.sinput:focus{border-color:#534AB7;}
+.sinput::placeholder{color:#444;}
+.dpanel{padding:6px 20px 14px;max-height:200px;overflow-y:auto;}
+.crow{margin-bottom:10px;}
+.clabel{font-size:11px;color:#555;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.cdot{width:8px;height:8px;border-radius:50%;}
+.champrow{display:flex;flex-wrap:wrap;gap:5px;}
+.ch{display:flex;flex-direction:column;align-items:center;cursor:pointer;width:44px;}
+.ct{width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff;border:1.5px solid #333;transition:border-color .15s;text-align:center;}
+.ch:hover .ct{border-color:#7F77DD;}.ch.sel .ct{border-color:#7F77DD;outline:1px solid #7F77DD40;}
+.chn{font-size:9px;color:#555;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;text-align:center;}.ch.sel .chn{color:#AFA9EC;}
+.irow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.itile{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:6px;background:#13141c;border:1px solid #2a2b3a;cursor:pointer;font-size:12px;color:#888;transition:border-color .15s;}
+.itile:hover{border-color:#534AB7;color:#AFA9EC;}.itile.sel{background:#1e1b35;border-color:#534AB7;color:#AFA9EC;}
+.ibadge{width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#fff;}
+.atile{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:6px;background:#13141c;border:1px solid #2a2b3a;cursor:pointer;font-size:12px;color:#888;}
+.atile:hover{border-color:#EF9F27;}.atile.sel{background:#2a1f0a;border-color:#EF9F27;color:#EF9F27;}
+.nomatch{font-size:12px;color:#444;padding:10px 0;}
+
+/* MAIN CONTENT */
+.main{max-width:1100px;margin:0 auto;padding:24px 20px;}
+
+/* PAGE: 構成ガイド */
+.page{display:none;}.page.on{display:block;}
+.rtitle{font-size:12px;color:#555;margin-bottom:14px;}.rtitle b{color:#7F77DD;}
+.clist{display:flex;flex-direction:column;gap:10px;}
+.card{background:#13141c;border:1px solid #2a2b3a;border-radius:10px;overflow:hidden;}
+.card.s{border-left:3px solid #EF9F27;}.card.a{border-left:3px solid #7F77DD;}.card.b{border-left:3px solid #1D9E75;}
+.ctop{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;user-select:none;}
+.tbadge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px;white-space:nowrap;flex-shrink:0;}
+.ts{background:#2a1f0a;color:#EF9F27;}.ta{background:#1e1b35;color:#7F77DD;}.tb{background:#0d2018;color:#1D9E75;}
+.cname{font-size:14px;font-weight:600;color:#e8e8f0;min-width:120px;flex-shrink:0;}
+.ctraits{display:flex;gap:5px;flex-wrap:wrap;flex:1;}
+.ctrait{font-size:10px;padding:2px 8px;border-radius:20px;background:#1a1b2e;color:#666;border:1px solid #2a2b3a;}
+.ctrait.on{background:#1e1b35;color:#AFA9EC;border-color:#534AB740;}
+.cunits{display:flex;gap:4px;flex-shrink:0;}
+.cu{width:30px;height:30px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:600;color:#fff;border:1.5px solid;flex-shrink:0;}
+.cu.hl{outline:2px solid #7F77DD;outline-offset:1px;}
+.cstats{display:flex;gap:14px;padding:0 10px 0 0;white-space:nowrap;flex-shrink:0;}
+.cstat{font-size:11px;color:#555;}.cstat b{color:#1D9E75;}.cstat.pl b{color:#aaa;}
+.chev{color:#444;font-size:13px;transition:transform .2s;flex-shrink:0;}.card.open .chev{transform:rotate(180deg);}
+.expand{display:none;border-top:1px solid #1e1f2c;}.card.open .expand{display:block;}
+.ex-desc{padding:16px 20px;font-size:13px;color:#888;line-height:1.7;border-bottom:1px solid #1e1f2c;}
+.ex-main{display:grid;grid-template-columns:auto 1fr;gap:20px;padding:20px;}
+.blabel,.ulabel{font-size:11px;color:#555;margin-bottom:8px;}
+.board{display:inline-flex;flex-direction:column;gap:3px;}
+.brow{display:flex;gap:3px;}.brow.off{margin-left:18px;}
+.hex{width:48px;height:48px;border-radius:7px;border:1px solid #1a1b28;background:#090a10;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.hex.occ{border-width:2px;}.hex.occ .hs{font-size:10px;font-weight:600;padding-bottom:10px;}
+.hex.occ .hn{position:absolute;bottom:0;left:0;right:0;text-align:center;background:rgba(0,0,0,.85);color:#ccc;font-size:8px;padding:2px 0;}
+.hex.hl{outline:2px solid #7F77DD;outline-offset:2px;}
+.ulist{display:flex;flex-direction:column;gap:6px;}
+.urow{display:flex;align-items:center;gap:10px;background:#0d0e14;border-radius:7px;padding:8px 12px;}
+.uico{width:38px;height:38px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;border:2px solid;flex-shrink:0;}
+.uinf{flex:1;}.uname2{font-size:13px;color:#e8e8f0;font-weight:600;}.utr{font-size:10px;color:#555;margin-top:2px;}
+.ustar{font-size:13px;color:#EF9F27;white-space:nowrap;flex-shrink:0;}
+.uitems{display:flex;gap:4px;flex-shrink:0;}
+.itm{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;border:1px solid #2a2b3a;background:#1a1b2e;color:#666;}
+.itm.f{border-color:#534AB740;}
+.ex-guide{padding:20px;border-top:1px solid #1e1f2c;background:#0a0b10;}
+.glabel{font-size:12px;color:#7F77DD;margin-bottom:16px;font-weight:600;}
+.timeline{display:flex;flex-direction:column;}
+.titem{display:flex;gap:12px;padding-bottom:16px;}.titem:last-child{padding-bottom:0;}
+.tline{display:flex;flex-direction:column;align-items:center;width:20px;flex-shrink:0;}
+.tdot{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:3px;border:2px solid;}
+.tconn{width:1px;flex:1;background:#1e1f2c;margin-top:3px;}.titem:last-child .tconn{display:none;}
+.tcontent{flex:1;padding-top:1px;}
+.tstage{font-size:10px;margin-bottom:3px;font-weight:600;}
+.ttitle{font-size:13px;color:#e8e8f0;font-weight:600;margin-bottom:5px;}
+.tdesc{font-size:12px;color:#666;line-height:1.7;}
+.aug-opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.aopt{font-size:11px;padding:4px 10px;border-radius:5px;border:1px solid;}
+.aopt.best{background:#1e1b35;color:#7F77DD;border-color:#534AB760;}
+.aopt.good{background:#2a1f0a;color:#EF9F27;border-color:#EF9F2760;}
+.aopt.sub{background:#111;color:#555;border-color:#2a2b3a;}
+.ipr{display:flex;flex-direction:column;gap:5px;margin-top:8px;}
+.ip{display:flex;align-items:center;gap:10px;}
+.ipn{font-size:11px;font-weight:600;width:16px;text-align:right;flex-shrink:0;}
+.ipbadge{width:24px;height:24px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#fff;}
+.ipname{font-size:12px;color:#e8e8f0;}.iptgt{font-size:11px;color:#555;margin-left:4px;}
+.nocomp{text-align:center;padding:40px;color:#444;font-size:14px;}
+
+/* PAGE: プレイヤー検索 */
+.player-search-box{background:#13141c;border:1px solid #2a2b3a;border-radius:10px;padding:24px;margin-bottom:20px;}
+.player-search-box h2{font-size:16px;color:#e8e8f0;margin-bottom:4px;}
+.player-search-box p{font-size:12px;color:#555;margin-bottom:16px;}
+.player-input-row{display:flex;gap:10px;}
+.pinput{flex:1;background:#0d0e14;border:1px solid #2a2b3a;border-radius:7px;padding:10px 14px;color:#e8e8f0;font-size:13px;outline:none;transition:border-color .15s;}
+.pinput:focus{border-color:#534AB7;}
+.pinput::placeholder{color:#444;}
+.psep{color:#444;font-size:18px;line-height:40px;}
+.search-btn{padding:10px 20px;background:#534AB7;border:none;border-radius:7px;color:#fff;font-size:13px;cursor:pointer;white-space:nowrap;transition:background .15s;}
+.search-btn:hover{background:#6560cc;}
+.search-btn:disabled{background:#2a2b3a;color:#555;cursor:not-allowed;}
+.player-result{background:#13141c;border:1px solid #2a2b3a;border-radius:10px;overflow:hidden;}
+.player-header{padding:16px 20px;border-bottom:1px solid #1e1f2c;display:flex;align-items:center;gap:12px;}
+.player-avatar{width:48px;height:48px;border-radius:50%;background:#1e1b35;display:flex;align-items:center;justify-content:center;font-size:20px;color:#7F77DD;flex-shrink:0;}
+.player-name{font-size:18px;font-weight:600;color:#e8e8f0;}
+.player-tag{font-size:13px;color:#555;margin-top:2px;}
+.match-list{display:flex;flex-direction:column;gap:0;}
+.match-row{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #1e1f2c;cursor:pointer;transition:background .15s;}
+.match-row:hover{background:#1a1b2e;}
+.match-row:last-child{border-bottom:none;}
+.placement{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0;}
+.p1{background:#EF9F2720;color:#EF9F27;border:1px solid #EF9F2740;}
+.p2,.p3,.p4{background:#1D9E7520;color:#1D9E75;border:1px solid #1D9E7540;}
+.p5,.p6,.p7,.p8{background:#e74c3c20;color:#e74c3c;border:1px solid #e74c3c40;}
+.match-info{flex:1;}
+.match-title{font-size:13px;color:#e8e8f0;font-weight:500;}
+.match-sub{font-size:11px;color:#555;margin-top:2px;}
+.match-units{display:flex;gap:3px;}
+.mu{width:28px;height:28px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:600;color:#fff;border:1.5px solid;}
+.match-stats{text-align:right;flex-shrink:0;}
+.match-round{font-size:13px;color:#aaa;}
+.match-gold{font-size:11px;color:#EF9F27;margin-top:2px;}
+.loading{text-align:center;padding:40px;color:#555;font-size:13px;}
+.error-msg{text-align:center;padding:30px;color:#e74c3c;font-size:13px;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">TFT<em>META</em>.gg</div>
+  <div class="nav">
+    <button class="nav-btn on" onclick="showPage('guide')">構成ガイド</button>
+    <button class="nav-btn" onclick="showPage('player')">プレイヤー検索</button>
+  </div>
+  <div class="hdr-spacer"></div>
+  <!-- フィルター（構成ガイドページのみ） -->
+  <div class="filter-right" id="filterArea">
+    <div class="chips-inline" id="chips"></div>
+    <button class="clr-btn" id="clrBtn" style="display:none" onclick="clearAll()">クリア</button>
+    <div class="filter-btn" id="filterBtn" onclick="toggleDD()">🔍 絞り込む <span class="arrow">▼</span></div>
+  </div>
+</div>
+
+<!-- 絞り込みドロップダウン -->
+<div class="dropdown" id="dropdown">
+  <div class="dtabs">
+    <button class="dtab on" onclick="setTab('char')">⚔️ キャラ</button>
+    <button class="dtab" onclick="setTab('item')">🛡️ アイテム</button>
+    <button class="dtab" onclick="setTab('aug')">✨ オーグメント</button>
+  </div>
+  <div class="sinput-wrap">
+    <span class="sinput-icon">🔍</span>
+    <input class="sinput" id="sinput" type="text" placeholder="名前で検索..." oninput="renderPanel()" autocomplete="off">
+  </div>
+  <div class="dpanel" id="dpanel"></div>
+</div>
+
+<div class="main">
+  <!-- 構成ガイドページ -->
+  <div class="page on" id="page-guide">
+    <div class="rtitle" id="rtitle">全構成 <b>4件</b></div>
+    <div class="clist" id="clist"></div>
+  </div>
+
+  <!-- プレイヤー検索ページ -->
+  <div class="page" id="page-player">
+    <div class="player-search-box">
+      <h2>🎮 プレイヤー検索</h2>
+      <p>Riot IDを入力して最近のTFT試合履歴を確認</p>
+      <div class="player-input-row">
+        <input class="pinput" id="pname" type="text" placeholder="ゲーム名 例: rein222" value="rein222">
+        <span class="psep">#</span>
+        <input class="pinput" id="ptag" type="text" placeholder="タグ 例: 222" value="222" style="max-width:120px">
+        <button class="search-btn" id="searchPlayerBtn" onclick="searchPlayer()">検索</button>
+      </div>
+    </div>
+    <div id="playerResult"></div>
+  </div>
+</div>
+
+<script>
+// ===== データ =====
+const CC={1:'#555',2:'#3d7a12',3:'#1a5fa0',4:'#8b2a55',5:'#8a5a00'};
+const CB={1:'#888780',2:'#639922',3:'#378ADD',4:'#D4537E',5:'#BA7517'};
+const CHAMPS=[
+  {id:'Talon',n:'タロン',s:'TAL',c:1,t:['アサシン','星座']},
+  {id:'Poppy',n:'ポッピー',s:'POP',c:1,t:['グルーヴ']},
+  {id:'Teemo',n:'ティーモ',s:'TEE',c:1,t:['グルーヴ']},
+  {id:'Nasus',n:'ナサス',s:'NAS',c:1,t:['プライモ','HPタンク']},
+  {id:'Veigar',n:'ヴェイガー',s:'VEI',c:1,t:['AP','ダークスター']},
+  {id:'Briar',n:'ブライアー',s:'BRI',c:1,t:['アニマ','プライモ']},
+  {id:'Chogath',n:'チョガス',s:'CHO',c:2,t:['HPタンク','ダークスター']},
+  {id:'RekSai',n:'レクサイ',s:'REK',c:2,t:['プライモ']},
+  {id:'Jax',n:'ジャックス',s:'JAX',c:2,t:['プライモ','HPタンク']},
+  {id:'Gragas',n:'グラガス',s:'GRA',c:2,t:['グルーヴ','シールド']},
+  {id:'Samira',n:'サミラ',s:'SAM',c:2,t:['アサシン','レンジ']},
+  {id:'Maokai',n:'マオカイ',s:'MAO',c:2,t:['ダークスター','HPタンク']},
+  {id:'Pyke',n:'パイク',s:'PYK',c:3,t:['アサシン','ダークスター']},
+  {id:'Gwen',n:'グウェン',s:'GWE',c:3,t:['グルーヴ','シールド']},
+  {id:'Lissandra',n:'リッサンドラ',s:'LIS',c:3,t:['アサシン','ダークスター']},
+  {id:'Aatrox',n:'アートロックス',s:'AAT',c:3,t:['AP','ダークスター']},
+  {id:'Ezreal',n:'エズリアル',s:'EZR',c:4,t:['アサシン','タイムブレイカー']},
+  {id:'Leona',n:'レオナ',s:'LEO',c:4,t:['グルーヴ','シールド']},
+  {id:'Pantheon',n:'パンテオン',s:'PAN',c:4,t:['プライモ','タイムブレイカー']},
+  {id:'MissFortune',n:'MF',s:'MF',c:4,t:['AP']},
+];
+const ITEMS=[
+  {id:'IE',n:'インフィニティエッジ',s:'IE',col:'#c0392b',type:'攻撃'},
+  {id:'LW',n:'ラストウィスパー',s:'LW',col:'#e67e22',type:'攻撃'},
+  {id:'GS',n:'ジャイアントスレイヤー',s:'GS',col:'#d35400',type:'攻撃'},
+  {id:'BT',n:'ブラッドサースター',s:'BT',col:'#c0392b',type:'攻撃'},
+  {id:'JG',n:'ジュエルドガントレット',s:'JG',col:'#8e44ad',type:'魔法'},
+  {id:'RD',n:'ラバドンデスキャップ',s:'RD',col:'#9b59b6',type:'魔法'},
+  {id:'IS',n:'イオニックスパーク',s:'IS',col:'#3498db',type:'魔法'},
+  {id:'WA',n:'ウォームオグアーマー',s:'WA',col:'#27ae60',type:'タンク'},
+  {id:'DC',n:'ドラゴンクロウ',s:'DC',col:'#2980b9',type:'タンク'},
+  {id:'SF',n:'サンファイアケープ',s:'SF',col:'#e74c3c',type:'タンク'},
+];
+const AUGMENTS=[
+  {id:'AG',n:'アサシンの刃',comps:['assassin'],ico:'⚔️'},
+  {id:'SG',n:'スペースグルーヴの加護',comps:['groove'],ico:'🌀'},
+  {id:'PO',n:'プライモーディアンの誓い',comps:['primordian'],ico:'🛡️'},
+  {id:'DS',n:'ダークスターの意志',comps:['darkstar'],ico:'⭐'},
+  {id:'WO',n:'勝者のオーラ',comps:['groove','assassin','primordian','darkstar'],ico:'✨'},
+  {id:'TT',n:'真の称号',comps:['groove','assassin'],ico:'👑'},
+  {id:'RR',n:'ロールリバーサル',comps:['assassin','darkstar'],ico:'🔄'},
+  {id:'BB',n:'ブルーバフ',comps:['groove','darkstar'],ico:'💙'},
+];
+const ITM_COL={IE:'#c0392b',JG:'#8e44ad',LW:'#e67e22',WA:'#27ae60',DC:'#2980b9',SF:'#e74c3c',RD:'#9b59b6',IS:'#3498db',GS:'#d35400',BT:'#c0392b'};
+const COMPS=[
+  {id:'groove',name:'スペースグルーヴ',tier:'s',desc:'ポッピー・ティーモで序盤を制圧し、グウェン・レオナを加えてグルーヴ4を完成させる。攻守バランス型で初心者にも扱いやすく、安定したトップ4を狙える。',
+   traits:[{n:'グルーヴ×4',on:true},{n:'HPタンク×2',on:true},{n:'シールド×2',on:false}],
+   items:['IE','JG','WA','SF','DC'],augs:['SG','WO','TT','BB'],wr:'23.4',ap:'3.2',
+   units:[{id:'Poppy',stars:3,items:['IE','JG','']},{id:'Teemo',stars:3,items:['IE','','']},{id:'Gragas',stars:2,items:['SF','WA','']},{id:'Gwen',stars:2,items:['JG','RD','']},{id:'Leona',stars:2,items:['WA','DC','SF']},{id:'Nasus',stars:2,items:['WA','',' ']}],
+   board:[[null,{id:'Poppy',c:1},null,{id:'Teemo',c:1},null,null,null],[null,null,{id:'Gwen',c:3},null,{id:'Leona',c:4},null,null],[{id:'Gragas',c:2},null,null,{id:'Nasus',c:1},null,null,null],[null,null,null,null,null,null,null]],
+   guide:[{color:'#1D9E75',stage:'序盤 1-1〜2-4',title:'ポッピー・ティーモを最優先購入',desc:'カルーセルではBFソードまたはチェーンコートを優先取得。グルーヴ2を早期起動しHPを守りながらゴールドを稼ぐ。'},{color:'#7F77DD',stage:'オーグメント1 2-1',title:'おすすめオーグメント',augs:[{n:'スペースグルーヴの加護',t:'best'},{n:'勝者のオーラ',t:'good'},{n:'ブルーバフ',t:'good'},{n:'真の称号',t:'sub'}]},{color:'#EF9F27',stage:'アイテム優先度',title:'確保すべきコンポーネント',items:[{s:'IE',col:'#c0392b',n:'インフィニティエッジ',tgt:'→ポッピーへ'},{s:'JG',col:'#8e44ad',n:'ジュエルドガントレット',tgt:'→ティーモへ'},{s:'WA',col:'#27ae60',n:'ウォームオグアーマー',tgt:'→グラガス/レオナへ'}]},{color:'#378ADD',stage:'中盤 3-1〜4-5',title:'レベル6でグウェン追加・グルーヴ3起動',desc:'ポッピー3★を最優先で目標に。4-1でレベル7に上げてレオナを追加。'},{color:'#534AB7',stage:'完成形 5-1以降',title:'レベル8・グルーヴ4完成',desc:'ポッピー3★がメインキャリーとなり全体バフで盤面制圧。8位はまず取らない安定構成。'}]},
+  {id:'assassin',name:'アサシン爆発',tier:'a',desc:'タロン＋サミラで序盤を展開し、パイク・リッサンドラでバックラインを瞬殺する高火力型。「アサシンの刃」が取れると爆発的な強さになる。',
+   traits:[{n:'アサシン×4',on:true},{n:'ダークスター×2',on:true},{n:'レンジ×2',on:false}],
+   items:['IE','JG','LW','GS','BT'],augs:['AG','TT','WO','RR'],wr:'16.2',ap:'4.1',
+   units:[{id:'Talon',stars:3,items:['IE','LW','']},{id:'Samira',stars:3,items:['IE','BT','LW']},{id:'Pyke',stars:2,items:['JG','','']},{id:'Lissandra',stars:2,items:['JG','IS','']},{id:'Ezreal',stars:2,items:['IE','GS','']}],
+   board:[[null,null,{id:'Lissandra',c:3},null,{id:'Ezreal',c:4},null,null],[null,{id:'Talon',c:1},null,{id:'Pyke',c:3},null,null,null],[{id:'Samira',c:2},null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+   guide:[{color:'#1D9E75',stage:'序盤 1-1〜2-4',title:'タロン・サミラを最優先で購入',desc:'カルーセルはBFソードを最優先。タロンとサミラを2枚ずつ並べアサシン2起動。コンポーネント確保とゴールド温存が最優先。'},{color:'#7F77DD',stage:'オーグメント1 2-1',title:'おすすめオーグメント',augs:[{n:'アサシンの刃',t:'best'},{n:'真の称号',t:'good'},{n:'勝者のオーラ',t:'good'},{n:'ロールリバーサル',t:'sub'}]},{color:'#EF9F27',stage:'アイテム優先度',title:'確保すべきコンポーネント',items:[{s:'IE',col:'#c0392b',n:'インフィニティエッジ',tgt:'→タロン/サミラへ'},{s:'LW',col:'#e67e22',n:'ラストウィスパー',tgt:'→サミラへ'},{s:'JG',col:'#8e44ad',n:'ジュエルドガントレット',tgt:'→パイクへ'}]},{color:'#378ADD',stage:'中盤 3-1〜4-5',title:'タロン3★を目指しながらパイク追加',desc:'レベル6でアサシン4発動。タロン3★完成が最優先目標。'},{color:'#534AB7',stage:'完成形 5-1以降',title:'レベル8・エズリアル追加で完成',desc:'バックラインの敵を開幕で消せる爆発力が最大の強み。上振れ時は1位も狙える。'}]},
+  {id:'primordian',name:'プライモーディアン',tier:'a',desc:'レクサイ・ジャックス・ナサスで前線を厚くするタンク耐久型。初手レクサイが取れたら即移行可能。シンプルな動きで初心者でもトップ4を安定させやすい。',
+   traits:[{n:'プライモ×3',on:true},{n:'レジスト×2',on:true},{n:'HPタンク×2',on:false}],
+   items:['WA','DC','SF','IE','GS'],augs:['PO','WO'],wr:'18.7',ap:'3.8',
+   units:[{id:'Nasus',stars:3,items:['WA','WA','']},{id:'RekSai',stars:2,items:['WA','DC','SF']},{id:'Jax',stars:2,items:['IE','GS','']},{id:'Aatrox',stars:2,items:['JG','IS','']},{id:'Pantheon',stars:2,items:['WA','DC','SF']}],
+   board:[[null,null,null,null,null,null,null],[null,{id:'Aatrox',c:3},null,null,{id:'Pantheon',c:4},null,null],[{id:'RekSai',c:2},null,{id:'Nasus',c:1},null,{id:'Jax',c:2},null,null],[null,null,null,null,null,null,null]],
+   guide:[{color:'#1D9E75',stage:'序盤 1-1〜2-4',title:'レクサイ・ナサスを最優先購入',desc:'カルーセルはジャイアントベルトまたはチェーンコートを取る。プライモ2起動でタンク力を早期に確保。'},{color:'#7F77DD',stage:'オーグメント1 2-1',title:'おすすめオーグメント',augs:[{n:'プライモーディアンの誓い',t:'best'},{n:'勝者のオーラ',t:'good'}]},{color:'#EF9F27',stage:'アイテム優先度',title:'確保すべきコンポーネント',items:[{s:'WA',col:'#27ae60',n:'ウォームオグアーマー',tgt:'→ナサス/レクサイへ'},{s:'DC',col:'#2980b9',n:'ドラゴンクロウ',tgt:'→レクサイ/パンテオンへ'},{s:'IE',col:'#c0392b',n:'インフィニティエッジ',tgt:'→ジャックスへ'}]},{color:'#378ADD',stage:'中盤 3-1〜4-5',title:'レベル6でジャックス追加・プライモ3起動',desc:'ナサス3★を最優先目標に。タンクにアイテムを集中させ前線の耐久力で全て受け切る。'},{color:'#534AB7',stage:'完成形 5-1以降',title:'レベル8・パンテオン追加で完成',desc:'超硬い前線でナサス・ジャックスが安定ダメージを稼ぐ。8位はまずない安定構成。'}]},
+  {id:'darkstar',name:'ダークスターAP',tier:'b',desc:'ヴェイガーのAP火力をダークスター4シナジーで強化する魔法型。後半に大化けする構成。',
+   traits:[{n:'ダークスター×4',on:true},{n:'AP×2',on:true},{n:'HPタンク×2',on:false}],
+   items:['RD','JG','IS','WA','DC'],augs:['DS','BB','WO','RR'],wr:'14.1',ap:'4.5',
+   units:[{id:'Veigar',stars:3,items:['RD','JG','IS']},{id:'Chogath',stars:2,items:['WA','DC','SF']},{id:'Maokai',stars:2,items:['WA','','']},{id:'Lissandra',stars:2,items:['JG','IS','']},{id:'Aatrox',stars:2,items:['JG','RD','']}],
+   board:[[null,null,null,null,null,null,null],[null,{id:'Veigar',c:1},null,{id:'Lissandra',c:3},null,{id:'Aatrox',c:3},null],[{id:'Chogath',c:2},null,null,{id:'Maokai',c:2},null,null,null],[null,null,null,null,null,null,null]],
+   guide:[{color:'#1D9E75',stage:'序盤 1-1〜2-4',title:'ヴェイガー・チョガスを最優先購入',desc:'カルーセルはスパータキャストまたは涙のティアラを取る。ダークスター2起動を早期に。'},{color:'#7F77DD',stage:'オーグメント1 2-1',title:'おすすめオーグメント',augs:[{n:'ダークスターの意志',t:'best'},{n:'ブルーバフ',t:'good'},{n:'勝者のオーラ',t:'good'},{n:'ロールリバーサル',t:'sub'}]},{color:'#EF9F27',stage:'アイテム優先度',title:'確保すべきコンポーネント',items:[{s:'RD',col:'#9b59b6',n:'ラバドンデスキャップ',tgt:'→ヴェイガーへ'},{s:'JG',col:'#8e44ad',n:'ジュエルドガントレット',tgt:'→ヴェイガーへ'},{s:'WA',col:'#27ae60',n:'ウォームオグアーマー',tgt:'→チョガスへ'}]},{color:'#378ADD',stage:'中盤 3-1〜4-5',title:'マオカイ追加でダークスター4起動',desc:'マオカイ追加でダークスター4起動。ヴェイガーのAPが大幅強化。'},{color:'#534AB7',stage:'完成形 5-1以降',title:'アートロックス追加でAP×2完成',desc:'ヴェイガー3★が取れれば1位も狙える。ラバドン完成後は後半戦最強格。'}]},
+];
+
+// ===== 状態 =====
+let selChar=[],selItem=[],selAug=[],open={},tab='char',ddOpen=false;
+const gc=id=>CHAMPS.find(c=>c.id===id);
+const q=()=>(document.getElementById('sinput')||{value:''}).value.trim().toLowerCase();
+
+// ===== ページ切り替え =====
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('on'));
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('on'));
+  document.getElementById('page-'+p).classList.add('on');
+  document.querySelectorAll('.nav-btn')[p==='guide'?0:1].classList.add('on');
+  document.getElementById('filterArea').style.display=p==='guide'?'flex':'none';
+  document.getElementById('dropdown').classList.remove('show');
+  ddOpen=false;
+  document.getElementById('filterBtn').classList.remove('open');
+}
+
+// ===== ドロップダウン =====
+function toggleDD(){
+  ddOpen=!ddOpen;
+  document.getElementById('dropdown').classList.toggle('show',ddOpen);
+  document.getElementById('filterBtn').classList.toggle('open',ddOpen);
+  if(ddOpen){renderPanel();setTimeout(()=>document.getElementById('sinput').focus(),50);}
+}
+function setTab(t){
+  tab=t;
+  document.querySelectorAll('.dtab').forEach((b,i)=>b.classList.toggle('on',['char','item','aug'][i]===t));
+  document.getElementById('sinput').value='';
+  renderPanel();
+}
+function renderPanel(){
+  const el=document.getElementById('dpanel');
+  const kw=q();
+  let h='';
+  if(tab==='char'){
+    [1,2,3,4].forEach(c=>{
+      const champs=CHAMPS.filter(ch=>ch.c===c&&(!kw||ch.n.includes(kw)||ch.s.toLowerCase().includes(kw)));
+      if(!champs.length)return;
+      h+=`<div class="crow"><div class="clabel"><span class="cdot" style="background:${CB[c]}"></span>コスト${c}</div><div class="champrow">`;
+      champs.forEach(ch=>{const s=selChar.includes(ch.id);
+        h+=`<div class="ch${s?' sel':''}" onclick="tChar('${ch.id}')"><div class="ct" style="background:${CC[ch.c]};border-color:${s?CB[ch.c]:'#333'}">${ch.s}</div><div class="chn">${ch.n}</div></div>`;});
+      h+=`</div></div>`;
+    });
+  }else if(tab==='item'){
+    ['攻撃','魔法','タンク'].forEach(type=>{
+      const its=ITEMS.filter(i=>i.type===type&&(!kw||i.n.includes(kw)||i.s.toLowerCase().includes(kw)));
+      if(!its.length)return;
+      h+=`<div class="clabel">${type}</div><div class="irow">`;
+      its.forEach(it=>{const s=selItem.includes(it.id);
+        h+=`<div class="itile${s?' sel':''}" onclick="tItem('${it.id}')"><div class="ibadge" style="background:${it.col}">${it.s}</div>${it.n}</div>`;});
+      h+=`</div>`;
+    });
+  }else{
+    const augs=AUGMENTS.filter(a=>!kw||a.n.includes(kw));
+    h+=`<div class="irow">`;
+    augs.forEach(a=>{const s=selAug.includes(a.id);
+      h+=`<div class="atile${s?' sel':''}" onclick="tAug('${a.id}')">${a.ico} ${a.n}</div>`;});
+    h+=`</div>`;
+  }
+  el.innerHTML=h||`<div class="nomatch">「${kw}」に一致する項目がありません</div>`;
+}
+function tChar(id){const i=selChar.indexOf(id);if(i>=0)selChar.splice(i,1);else selChar.push(id);renderPanel();renderChips();renderComps();}
+function tItem(id){const i=selItem.indexOf(id);if(i>=0)selItem.splice(i,1);else selItem.push(id);renderPanel();renderChips();renderComps();}
+function tAug(id){const i=selAug.indexOf(id);if(i>=0)selAug.splice(i,1);else selAug.push(id);renderPanel();renderChips();renderComps();}
+function clearAll(){selChar=[];selItem=[];selAug=[];if(document.getElementById('sinput'))document.getElementById('sinput').value='';renderPanel();renderChips();renderComps();}
+function renderChips(){
+  const el=document.getElementById('chips');const btn=document.getElementById('clrBtn');
+  const all=[
+    ...selChar.map(id=>{const ch=gc(id);return`<span class="chip"><span class="cbadge" style="background:${CC[ch.c]}">${ch.s}</span>${ch.n}<span class="cx" onclick="tChar('${id}')">✕</span></span>`;}),
+    ...selItem.map(id=>{const it=ITEMS.find(i=>i.id===id);return`<span class="chip"><span class="cbadge" style="background:${it.col}">${it.s}</span>${it.n}<span class="cx" onclick="tItem('${id}')">✕</span></span>`;}),
+    ...selAug.map(id=>{const a=AUGMENTS.find(x=>x.id===id);return`<span class="chip">${a.ico} ${a.n}<span class="cx" onclick="tAug('${id}')">✕</span></span>`;}),
+  ];
+  el.innerHTML=all.join('');btn.style.display=all.length?'':'none';
+}
+
+// ===== 構成ガイド描画 =====
+function renderComps(){
+  const el=document.getElementById('clist');
+  const filtered=COMPS.filter(c=>{
+    if(selChar.length&&!selChar.every(s=>c.units.some(u=>u.id===s)))return false;
+    if(selItem.length&&!selItem.every(s=>c.items.includes(s)))return false;
+    if(selAug.length&&!selAug.every(s=>c.augs.includes(s)))return false;
+    return true;
+  });
+  const tot=selChar.length+selItem.length+selAug.length;
+  document.getElementById('rtitle').innerHTML=tot?`絞り込み結果 <b>${filtered.length}件</b>`:`全構成 <b>${filtered.length}件</b>`;
+  if(!filtered.length){el.innerHTML=`<div class="nocomp">条件に合う構成が見つかりません</div>`;return;}
+  let h='';
+  filtered.forEach(comp=>{
+    const isOpen=open[comp.id];
+    h+=`<div class="card ${comp.tier}${isOpen?' open':''}" id="card_${comp.id}">
+      <div class="ctop" onclick="toggleCard('${comp.id}')">
+        <span class="tbadge t${comp.tier}">${comp.tier.toUpperCase()}</span>
+        <span class="cname">${comp.name}</span>
+        <div class="ctraits">`;
+    comp.traits.forEach(t=>{h+=`<span class="ctrait${t.on?' on':''}">${t.n}</span>`;});
+    h+=`</div><div class="cunits">`;
+    comp.units.forEach(u=>{const ch=gc(u.id);const hl=selChar.includes(u.id);
+      h+=`<div class="cu${hl?' hl':''}" style="background:${CC[ch.c]};border-color:${CB[ch.c]}" title="${ch.n}">${ch.s}</div>`;});
+    h+=`</div><div class="cstats"><div class="cstat">勝率<b> ${comp.wr}%</b></div><div class="cstat pl">平均<b> ${comp.ap}位</b></div></div><span class="chev">▼</span></div>`;
+    if(isOpen){
+      h+=`<div class="expand"><div class="ex-desc">${comp.desc}</div><div class="ex-main"><div><div class="blabel">推奨配置盤面</div><div class="board">`;
+      comp.board.forEach((row,ri)=>{
+        h+=`<div class="brow${ri%2===1?' off':''}">`;
+        row.forEach(cell=>{
+          if(cell){const ch=gc(cell.id);const hl=selChar.includes(cell.id);
+            h+=`<div class="hex occ${hl?' hl':''}" style="background:${CC[cell.c]}33;border-color:${CB[cell.c]}"><span class="hs" style="color:${CB[cell.c]}">${ch.s}</span><span class="hn">${ch.n}</span></div>`;
+          }else h+=`<div class="hex"></div>`;
+        });
+        h+=`</div>`;
+      });
+      h+=`</div></div><div><div class="ulabel">ユニット詳細 / 星数 / アイテム</div><div class="ulist">`;
+      comp.units.forEach(u=>{
+        const ch=gc(u.id);const stars='★'.repeat(u.stars)+'☆'.repeat(3-u.stars);
+        h+=`<div class="urow"><div class="uico" style="background:${CC[ch.c]}33;border-color:${CB[ch.c]};color:${CB[ch.c]}">${ch.s}</div>
+          <div class="uinf"><div class="uname2">${ch.n}</div><div class="utr">${ch.t.join('・')}</div></div>
+          <div class="ustar">${stars}</div><div class="uitems">`;
+        for(let i=0;i<3;i++){const itm=u.items[i]||'';const col=ITM_COL[itm]||'';
+          h+=itm&&itm.trim()?`<div class="itm f" style="background:${col}22;border-color:${col}60;color:${col}">${itm}</div>`:`<div class="itm"></div>`;}
+        h+=`</div></div>`;
+      });
+      h+=`</div></div></div><div class="ex-guide"><div class="glabel">📋 攻略ガイド｜序盤〜完成までの動き</div><div class="timeline">`;
+      comp.guide.forEach(g=>{
+        h+=`<div class="titem"><div class="tline"><div class="tdot" style="background:${g.color};border-color:${g.color}"></div><div class="tconn"></div></div>
+          <div class="tcontent"><div class="tstage" style="color:${g.color}">${g.stage}</div><div class="ttitle">${g.title}</div>`;
+        if(g.desc)h+=`<div class="tdesc">${g.desc}</div>`;
+        if(g.augs){h+=`<div class="aug-opts">`;g.augs.forEach(a=>{h+=`<span class="aopt ${a.t}">${a.t==='best'?'最優先 ':a.t==='good'?'◎ ':'△ '}${a.n}</span>`;});h+=`</div>`;}
+        if(g.items){h+=`<div class="ipr">`;g.items.forEach((it,ii)=>{h+=`<div class="ip"><span class="ipn" style="color:${g.color}">${ii+1}</span><div class="ipbadge" style="background:${it.col}">${it.s}</div><span class="ipname">${it.n}</span><span class="iptgt">${it.tgt}</span></div>`;});h+=`</div>`;}
+        h+=`</div></div>`;
+      });
+      h+=`</div></div></div>`;
+    }
+    h+=`</div>`;
+  });
+  el.innerHTML=h;
+}
+function toggleCard(id){open[id]=!open[id];renderComps();}
+
+// ===== プレイヤー検索（Riot API接続）=====
+async function searchPlayer(){
+  const name=document.getElementById('pname').value.trim();
+  const tag=document.getElementById('ptag').value.trim();
+  if(!name||!tag)return;
+  const btn=document.getElementById('searchPlayerBtn');
+  btn.disabled=true;btn.textContent='検索中...';
+  document.getElementById('playerResult').innerHTML=`<div class="loading">⏳ データを取得中...</div>`;
+  try{
+    // 1. PUUID取得
+    const accRes=await fetch(`/api/account/${encodeURIComponent(name)}/${encodeURIComponent(tag)}`);
+    const acc=await accRes.json();
+    if(acc.status){throw new Error(acc.status.message);}
+    const puuid=acc.puuid;
+
+    // 2. マッチIDリスト取得
+    const matchRes=await fetch(`/api/matches/${puuid}?count=10`);
+    const matchIds=await matchRes.json();
+    if(!matchIds.length){
+      document.getElementById('playerResult').innerHTML=`<div class="error-msg">試合履歴が見つかりません（TFTをプレイしてから試してください）</div>`;
+      return;
+    }
+
+    // 3. マッチ詳細を取得（最新5件）
+    const details=await Promise.all(matchIds.slice(0,5).map(id=>
+      fetch(`/api/match/${id}`).then(r=>r.json())
+    ));
+
+    // 4. 表示
+    let h=`<div class="player-result">
+      <div class="player-header">
+        <div class="player-avatar">🎮</div>
+        <div><div class="player-name">${acc.gameName}</div><div class="player-tag">#${acc.tagLine}</div></div>
+      </div>
+      <div class="match-list">`;
+
+    details.forEach(match=>{
+      const me=match.info.participants.find(p=>p.puuid===puuid);
+      if(!me)return;
+      const pl=me.placement;
+      const plClass=pl===1?'p1':pl<=4?'p2':'p5';
+      const units=me.units.slice(0,6);
+      const roundTime=Math.floor(match.info.game_length/60);
+      h+=`<div class="match-row">
+        <div class="placement ${plClass}">${pl}</div>
+        <div class="match-info">
+          <div class="match-title">${pl}位 / ${match.info.tft_set_core_name||'Set17'}</div>
+          <div class="match-sub">ラウンド ${me.last_round} · ${roundTime}分</div>
+        </div>
+        <div class="match-units">`;
+      units.forEach(u=>{
+        const cost=u.rarity+1;
+        const col=CB[Math.min(cost,5)];
+        const bg=CC[Math.min(cost,5)];
+        const name=u.character_id.replace('TFT17_','').replace('TFT_','').substring(0,3).toUpperCase();
+        h+=`<div class="mu" style="background:${bg};border-color:${col}" title="${u.character_id}">${name}</div>`;
+      });
+      h+=`</div>
+        <div class="match-stats">
+          <div class="match-round">${me.last_round}R</div>
+          <div class="match-gold">💰${me.gold_left}G</div>
+        </div>
+      </div>`;
+    });
+    h+=`</div></div>`;
+    document.getElementById('playerResult').innerHTML=h;
+  }catch(e){
+    document.getElementById('playerResult').innerHTML=`<div class="error-msg">エラー: ${e.message}<br><small>APIキーの有効期限が切れている可能性があります</small></div>`;
+  }finally{
+    btn.disabled=false;btn.textContent='検索';
+  }
+}
+
+// エンター押したら検索
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('page-player').classList.contains('on'))searchPlayer();
+});
+
+// 初期表示
+renderComps();
+</script>
+</body>
+</html>
